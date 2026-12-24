@@ -104,6 +104,7 @@ export default function HomePage() {
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [loadingMore, setLoadingMore] = useState<boolean>(false);
   const [wsConnected, setWsConnected] = useState<boolean>(false);
+  const [apiOnline, setApiOnline] = useState<boolean>(false);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mobileDetailOpen, setMobileDetailOpen] = useState<boolean>(false);
@@ -149,6 +150,7 @@ export default function HomePage() {
       setTotal(data.total);
       setCounts(data.counts_by_category);
       setPendingItems([]);
+      setApiOnline(true);
       if (data.items.length > 0) {
         setSelectedId((prev) =>
           prev && data.items.some((i) => i.id === prev) ? prev : data.items[0].id
@@ -157,7 +159,7 @@ export default function HomePage() {
         setSelectedId(null);
       }
     } catch {
-      // Backend might be starting up
+      setApiOnline(false);
     } finally {
       setInitialLoading(false);
       setIsRefreshing(false);
@@ -374,17 +376,17 @@ export default function HomePage() {
                 <h1 className="text-lg font-bold tracking-tight text-white">GetHired</h1>
                 <span
                   className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                    wsConnected
+                    wsConnected || apiOnline
                       ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
                       : "bg-slate-800 text-slate-400"
                   }`}
                 >
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
-                      wsConnected ? "bg-emerald-400 animate-pulse" : "bg-slate-500"
+                      wsConnected || apiOnline ? "bg-emerald-400 animate-pulse" : "bg-slate-500"
                     }`}
                   />
-                  {wsConnected ? "LIVE" : "OFFLINE"}
+                  {wsConnected ? "LIVE" : apiOnline ? "SYNCED" : "OFFLINE"}
                 </span>
               </div>
               <p className="text-xs text-slate-400">
