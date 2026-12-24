@@ -14,14 +14,17 @@ logger = logging.getLogger(__name__)
 STARTUP_GOOGLE_QUERIES = [
     '(site:workatastartup.com OR site:ycombinator.com/companies) ("intern" OR "junior" OR "software" OR "full stack") ("India" OR "Remote") when:7d',
     'site:wellfound.com/jobs ("Seed" OR "Series A" OR "Pre-seed" OR "Founding") ("India" OR "Remote") ("intern" OR "software" OR "developer") when:7d',
-    '("seed funded" OR "pre-seed" OR "raised" OR "y combinator" OR "early stage startup") ("hiring" OR "intern" OR "software engineer" OR "developer") ("India" OR "Remote") when:7d',
-    '(site:cuvette.tech OR site:internshala.com) ("startup" OR "seed" OR "early stage") ("software" OR "full stack" OR "backend" OR "Java" OR "Python") when:7d',
+    '("seed funded" OR "pre-seed" OR "seed round" OR "angel round" OR "backed by") ("startup" OR "India") ("hiring" OR "intern" OR "software engineer" OR "developer") when:7d',
+    '("YC" OR "Antler" OR "Peak XV" OR "Accel" OR "Sequoia" OR "100X.VC" OR "Surge") ("hiring" OR "intern" OR "software" OR "founding engineer") ("India" OR "Remote") when:14d',
+    '(site:inc42.com OR site:yourstory.com OR site:entrackr.com) ("seed" OR "pre-seed" OR "raises") ("hiring" OR "tech" OR "AI" OR "SaaS") when:7d',
+    '(site:cuvette.tech OR site:internshala.com OR site:cutshort.io OR site:instahyre.com) ("startup" OR "seed" OR "early stage" OR "funded") ("software" OR "full stack" OR "backend" OR "Java" OR "Python") when:7d',
 ]
 
 STARTUP_BING_QUERIES = [
     'site:workatastartup.com/jobs ("intern" OR "engineer" OR "remote" OR "India")',
-    'site:wellfound.com/jobs ("Seed" OR "Series A" OR "startup") ("India" OR "Remote") ("intern" OR "developer")',
-    '("seed funded" OR "pre-seed" OR "y combinator") ("software intern" OR "junior developer" OR "founding engineer") ("India" OR "Remote")',
+    'site:wellfound.com/jobs ("Seed" OR "Series A" OR "Pre-seed" OR "startup") ("India" OR "Remote") ("intern" OR "developer" OR "software")',
+    '("seed funded" OR "pre-seed" OR "y combinator" OR "angel funded") ("software intern" OR "junior developer" OR "founding engineer" OR "software engineer") ("India" OR "Remote")',
+    'site:cuvette.tech/app/public/jobs ("software" OR "full stack" OR "backend" OR "intern")',
 ]
 
 

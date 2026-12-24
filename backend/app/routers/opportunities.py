@@ -101,99 +101,91 @@ async def list_opportunities(
     offset: int = Query(default=0, ge=0),
     db: AsyncSession = Depends(get_db),
 ):
+    def _apply_common_filters(q_stmt):
+        if status_filter == "ACTIVE":
+            q_stmt = q_stmt.where(or_(UserAction.status.is_(None), UserAction.status != "DISMISSED"))
+            if not include_archived:
+                cutoff_7d = datetime.now(timezone.utc) - timedelta(days=7)
+                q_stmt = q_stmt.where(
+                    or_(
+                        Opportunity.detected_at >= cutoff_7d,
+                        UserAction.status.in_(("SAVED", "APPLIED")),
+                    )
+                )
+        elif status_filter in ("SAVED", "APPLIED", "DISMISSED"):
+            q_stmt = q_stmt.where(UserAction.status == status_filter)
+
+        if location_scope == "REMOTE_ONLY":
+            q_stmt = q_stmt.where(Opportunity.location_type == "REMOTE")
+        elif location_scope == "CITY" and city:
+            q_stmt = q_stmt.where(Opportunity.city_state.ilike(f"%{city.strip()}%"))
+        elif city:
+            q_stmt = q_stmt.where(Opportunity.city_state.ilike(f"%{city.strip()}%"))
+
+        if final_year_only:
+            q_stmt = q_stmt.where(Opportunity.final_year_status == "ELIGIBLE")
+
+        if stipend_filter in ("PAID", "ANY_PAID"):
+            q_stmt = q_stmt.where(
+                Opportunity.stipend_min_inr.is_not(None),
+                Opportunity.stipend_min_inr > 0,
+            )
+        elif stipend_filter == "10K_PLUS":
+            q_stmt = q_stmt.where(Opportunity.stipend_min_inr >= 10000)
+        elif stipend_filter == "20K_PLUS":
+            q_stmt = q_stmt.where(Opportunity.stipend_min_inr >= 20000)
+        elif stipend_filter == "30K_PLUS":
+            q_stmt = q_stmt.where(Opportunity.stipend_min_inr >= 30000)
+        elif stipend_filter == "50K_PLUS":
+            q_stmt = q_stmt.where(Opportunity.stipend_min_inr >= 50000)
+        elif stipend_filter == "NOT_MENTIONED":
+            q_stmt = q_stmt.where(Opportunity.stipend_min_inr.is_(None))
+
+        if skill:
+            terms = [t.strip() for t in skill.split(",") if t.strip()]
+            if terms:
+                skill_clauses = []
+                for t in terms:
+                    pat = f"%{t}%"
+                    skill_clauses.extend(
+                        [
+                            Opportunity.title.ilike(pat),
+                            Opportunity.summary.ilike(pat),
+                            cast(Opportunity.matched_skills, String).ilike(pat),
+                        ]
+                    )
+                q_stmt = q_stmt.where(or_(*skill_clauses))
+
+        if source:
+            q_stmt = q_stmt.where(Opportunity.primary_source.ilike(f"%{source.strip()}%"))
+
+        if search:
+            q = f"%{search.strip()}%"
+            q_stmt = q_stmt.where(
+                or_(
+                    Opportunity.title.ilike(q),
+                    Opportunity.company_name.ilike(q),
+                    Opportunity.summary.ilike(q),
+                    Opportunity.city_state.ilike(q),
+                )
+            )
+        return q_stmt
+
     stmt = (
         select(Opportunity)
         .options(selectinload(Opportunity.user_action))
         .outerjoin(UserAction, UserAction.opportunity_id == Opportunity.id)
         .where(Opportunity.mca_eligible.is_(True))
     )
+    stmt = _apply_common_filters(stmt)
 
-    if status_filter == "ACTIVE":
-        stmt = stmt.where(or_(UserAction.status.is_(None), UserAction.status != "DISMISSED"))
-        if not include_archived:
-            cutoff_7d = datetime.now(timezone.utc) - timedelta(days=7)
-            stmt = stmt.where(
-                or_(
-                    Opportunity.detected_at >= cutoff_7d,
-                    UserAction.status.in_(("SAVED", "APPLIED")),
-                )
-            )
-    elif status_filter in ("SAVED", "APPLIED", "DISMISSED"):
-        stmt = stmt.where(UserAction.status == status_filter)
-
-    if location_scope == "REMOTE_ONLY":
-        stmt = stmt.where(Opportunity.location_type == "REMOTE")
-    elif location_scope == "CITY" and city:
-        stmt = stmt.where(Opportunity.city_state.ilike(f"%{city.strip()}%"))
-    elif city:
-        stmt = stmt.where(Opportunity.city_state.ilike(f"%{city.strip()}%"))
-
-    if final_year_only:
-        stmt = stmt.where(Opportunity.final_year_status == "ELIGIBLE")
-
-    if stipend_filter in ("PAID", "ANY_PAID"):
-        stmt = stmt.where(
-            Opportunity.stipend_min_inr.is_not(None),
-            Opportunity.stipend_min_inr > 0,
-        )
-    elif stipend_filter == "10K_PLUS":
-        stmt = stmt.where(Opportunity.stipend_min_inr >= 10000)
-    elif stipend_filter == "20K_PLUS":
-        stmt = stmt.where(Opportunity.stipend_min_inr >= 20000)
-    elif stipend_filter == "30K_PLUS":
-        stmt = stmt.where(Opportunity.stipend_min_inr >= 30000)
-    elif stipend_filter == "50K_PLUS":
-        stmt = stmt.where(Opportunity.stipend_min_inr >= 50000)
-    elif stipend_filter == "NOT_MENTIONED":
-        stmt = stmt.where(Opportunity.stipend_min_inr.is_(None))
-
-    if skill:
-        terms = [t.strip() for t in skill.split(",") if t.strip()]
-        if terms:
-            skill_clauses = []
-            for t in terms:
-                pat = f"%{t}%"
-                skill_clauses.extend(
-                    [
-                        Opportunity.title.ilike(pat),
-                        Opportunity.summary.ilike(pat),
-                        cast(Opportunity.matched_skills, String).ilike(pat),
-                    ]
-                )
-            stmt = stmt.where(or_(*skill_clauses))
-
-    if source:
-        stmt = stmt.where(Opportunity.primary_source.ilike(f"%{source.strip()}%"))
-
-    if search:
-        q = f"%{search.strip()}%"
-        stmt = stmt.where(
-            or_(
-                Opportunity.title.ilike(q),
-                Opportunity.company_name.ilike(q),
-                Opportunity.summary.ilike(q),
-                Opportunity.city_state.ilike(q),
-            )
-        )
-
-    # Compute counts by category before category filter
-    count_stmt = select(Opportunity.category, func.count(Opportunity.id)).where(
-        Opportunity.mca_eligible.is_(True)
+    # Compute counts by category WITH all active filters applied
+    count_stmt = (
+        select(Opportunity.category, func.count(Opportunity.id))
+        .outerjoin(UserAction, UserAction.opportunity_id == Opportunity.id)
+        .where(Opportunity.mca_eligible.is_(True))
     )
-    count_stmt = count_stmt.outerjoin(UserAction, UserAction.opportunity_id == Opportunity.id)
-    if status_filter == "ACTIVE":
-        count_stmt = count_stmt.where(or_(UserAction.status.is_(None), UserAction.status != "DISMISSED"))
-        if not include_archived:
-            cutoff_7d = datetime.now(timezone.utc) - timedelta(days=7)
-            count_stmt = count_stmt.where(
-                or_(
-                    Opportunity.detected_at >= cutoff_7d,
-                    UserAction.status.in_(("SAVED", "APPLIED")),
-                )
-            )
-    elif status_filter in ("SAVED", "APPLIED", "DISMISSED"):
-        count_stmt = count_stmt.where(UserAction.status == status_filter)
-    count_stmt = count_stmt.group_by(Opportunity.category)
+    count_stmt = _apply_common_filters(count_stmt).group_by(Opportunity.category)
     count_rows = (await db.execute(count_stmt)).all()
     counts_by_category = {"INTERNSHIP": 0, "JOB": 0, "WALK_IN": 0, "STARTUP": 0}
     for cat, cnt in count_rows:

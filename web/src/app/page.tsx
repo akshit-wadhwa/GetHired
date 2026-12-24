@@ -9,6 +9,7 @@ import {
   GraduationCap,
   MapPin,
   Radio,
+  RefreshCw,
   Rocket,
   Search,
   Users,
@@ -317,12 +318,12 @@ export default function HomePage() {
     };
   }, []);
 
-  // Quiet background polling fallback when WebSocket is unavailable (e.g. Vercel serverless)
+  // Quiet background polling fallback every 30s when WebSocket is unavailable
   useEffect(() => {
     if (wsConnected) return;
     const interval = setInterval(() => {
       loadFeed();
-    }, 60000);
+    }, 30000);
     return () => clearInterval(interval);
   }, [wsConnected, loadFeed]);
 
@@ -414,6 +415,16 @@ export default function HomePage() {
           </div>
 
           <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => loadFeed()}
+              title="Refresh feed now"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin text-emerald-400" : ""}`} />
+              Refresh
+            </button>
+
             <button
               type="button"
               onClick={async () => {
