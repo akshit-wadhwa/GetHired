@@ -28,6 +28,7 @@ android/android/app/release/
 
 # Secrets & Sessions
 .env
+DEPLOYMENT.md
 firebase-service-account.json
 *.session
 *.session-journal
