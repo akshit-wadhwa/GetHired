@@ -1,0 +1,35 @@
+name: 24/7 Ingestor Cron
+
+on:
+  schedule:
+    # Runs every 15 minutes 24/7 on GitHub Actions (free, never sleeps)
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ingest:
+    if: vars.BACKEND_API_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install Ingestor Dependencies
+        working-directory: ingestor
+        run: pip install -r requirements.txt
+
+      - name: Run One-Shot Ingestion Sweep
+        working-directory: ingestor
+        env:
+          BACKEND_API_URL: ${{ vars.BACKEND_API_URL }}
+          INTERNAL_INGEST_KEY: ${{ secrets.INTERNAL_INGEST_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENBLAS_NUM_THREADS: "1"
+          OMP_NUM_THREADS: "1"
+        run: python main.py --once

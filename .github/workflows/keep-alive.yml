@@ -1,0 +1,16 @@
+name: Keep Hugging Face Space Awake
+
+on:
+  schedule:
+    # Ping every 6 hours so the 48h HF Space idle timer never triggers
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    if: vars.HF_SPACE_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping /api/v1/health
+        run: |
+          curl -fsS --max-time 20 "${{ vars.HF_SPACE_URL }}/api/v1/health"

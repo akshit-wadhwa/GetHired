@@ -1,4 +1,4 @@
-name: CI & Auto-Deploy GetHired
+name: CI & Tests
 
 on:
   push:
@@ -34,20 +34,3 @@ jobs:
         run: |
           npm ci
           npm run build
-
-  deploy-backend-and-ingestor:
-    needs: test-and-build
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Deploy to Cloud VM via SSH
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.VM_HOST }}
-          username: ${{ secrets.VM_USER }}
-          key: ${{ secrets.VM_SSH_KEY }}
-          script: |
-            cd ~/GetHired
-            git pull origin main
-            docker compose -f docker-compose.prod.yml up -d --build
-            docker image prune -f

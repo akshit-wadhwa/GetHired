@@ -1,7 +1,8 @@
+import argparse
 import asyncio
 import logging
 import time
-from typing import List
+from typing import List, Optional
 
 from config import get_settings
 from collectors.collector_ats import run_ats_collector
@@ -26,7 +27,7 @@ logging.basicConfig(
 logger = logging.getLogger("ingestor.main")
 
 
-async def normalization_worker(queue: asyncio.Queue) -> None:
+async def normalization_worker(queue: asyncio.Queue, stop_event: Optional[asyncio.Event] = None) -> None:
     classifier = LLMClassifier()
     publisher = BackendPublisher()
     batch: List[tuple[RawOpportunity, ClassifiedOpportunity]] = []
@@ -35,8 +36,7 @@ async def normalization_worker(queue: asyncio.Queue) -> None:
     while True:
         try:
             try:
-                raw: RawOpportunity = await asyncio.wait_for(queue.get(), timeout=5.0)
-                t0 = time.monotonic()
+                raw: RawOpportunity = await asyncio.wait_for(queue.get(), timeout=2.0)
                 passed, reason = passes_stage1_filter(raw)
                 if passed:
                     classified = await classifier.classify(raw)
@@ -51,7 +51,12 @@ async def normalization_worker(queue: asyncio.Queue) -> None:
                 pass
 
             now = time.monotonic()
-            if batch and (len(batch) >= 3 or (now - last_flush) >= 2.0):
+            should_flush = bool(batch) and (
+                len(batch) >= 3
+                or (now - last_flush) >= 2.0
+                or (stop_event is not None and stop_event.is_set() and queue.empty())
+            )
+            if should_flush:
                 t_pub = time.monotonic()
                 try:
                     res = await publisher.publish_batch(batch)
@@ -77,17 +82,25 @@ async def normalization_worker(queue: asyncio.Queue) -> None:
                     batch.clear()
                     last_flush = time.monotonic()
 
+            if stop_event is not None and stop_event.is_set() and queue.empty() and not batch:
+                logger.info("One-shot normalization worker finished flushing.")
+                return
+
         except Exception as exc:
             logger.error("Normalization worker error: %s", exc)
             await asyncio.sleep(2.0)
 
 
-async def main() -> None:
+async def main(once: bool = False) -> None:
     queue: asyncio.Queue = asyncio.Queue(maxsize=2000)
-    logger.info("Starting GetHired 24/7 Ingestion Engine...")
+    stop_event = asyncio.Event() if once else None
+    logger.info("Starting GetHired Ingestion Engine (once=%s)...", once)
 
-    tasks = [
-        asyncio.create_task(normalization_worker(queue), name="normalization_worker"),
+    worker_task = asyncio.create_task(
+        normalization_worker(queue, stop_event=stop_event),
+        name="normalization_worker",
+    )
+    collector_tasks = [
         asyncio.create_task(run_jobspy_collector(queue), name="collector_jobspy"),
         asyncio.create_task(run_ats_collector(queue), name="collector_ats"),
         asyncio.create_task(run_google_rss_collector(queue), name="collector_google_rss"),
@@ -95,12 +108,32 @@ async def main() -> None:
         asyncio.create_task(run_startups_collector(queue), name="collector_startups"),
         asyncio.create_task(run_mass_hiring_collector(queue), name="collector_mass_hiring"),
         asyncio.create_task(run_telegram_web_collector(queue), name="collector_telegram_web"),
-        asyncio.create_task(run_telethon_collector(queue), name="collector_telethon"),
-        asyncio.create_task(run_imap_collector(queue), name="collector_imap"),
     ]
+    if not once:
+        collector_tasks.extend(
+            [
+                asyncio.create_task(run_telethon_collector(queue), name="collector_telethon"),
+                asyncio.create_task(run_imap_collector(queue), name="collector_imap"),
+            ]
+        )
 
-    await asyncio.gather(*tasks, return_exceptions=True)
+    if not once:
+        await asyncio.gather(worker_task, *collector_tasks, return_exceptions=True)
+        return
+
+    # In --once (GitHub Actions cron) mode: let collectors run initial sweep, then drain & exit
+    await asyncio.sleep(75)
+    for t in collector_tasks:
+        t.cancel()
+    await asyncio.gather(*collector_tasks, return_exceptions=True)
+
+    assert stop_event is not None
+    stop_event.set()
+    await asyncio.wait_for(worker_task, timeout=60)
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    parser = argparse.ArgumentParser(description="GetHired Ingestion Engine")
+    parser.add_argument("--once", action="store_true", help="Run one full ingestion sweep and exit")
+    args = parser.parse_args()
+    asyncio.run(main(once=args.once))
