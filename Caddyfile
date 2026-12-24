@@ -1,0 +1,5 @@
+# Replace api.yourdomain.com with your free DuckDNS/subdomain or nip.io domain
+# e.g. GetHired.duckdns.org
+{$API_DOMAIN:localhost} {
+    reverse_proxy backend:8000
+}

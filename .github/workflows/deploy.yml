@@ -1,0 +1,53 @@
+name: CI & Auto-Deploy GetHired
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run Backend Tests
+        working-directory: backend
+        run: |
+          pip install -r requirements.txt
+          python -m pytest -v
+
+      - name: Run Ingestor Tests
+        working-directory: ingestor
+        run: |
+          pip install -r requirements.txt
+          python -m pytest -v
+
+      - name: Build Next.js Web
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+
+  deploy-backend-and-ingestor:
+    needs: test-and-build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to Cloud VM via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          script: |
+            cd ~/GetHired
+            git pull origin main
+            docker compose -f docker-compose.prod.yml up -d --build
+            docker image prune -f

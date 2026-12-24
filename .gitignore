@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+*.db
+*.sqlite3
+
+# Node / Next.js
+web/node_modules/
+web/.next/
+web/out/
+web/.env*.local
+
+# Flutter / Android
+android/.dart_tool/
+android/.flutter-plugins
+android/.flutter-plugins-dependencies
+android/.packages
+android/build/
+android/android/app/debug/
+android/android/app/profile/
+android/android/app/release/
+*.iml
+
+# Secrets & Sessions
+.env
+firebase-service-account.json
+*.session
+*.session-journal
+ingestor/sessions/

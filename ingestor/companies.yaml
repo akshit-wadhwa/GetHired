@@ -1,0 +1,130 @@
+# Direct ATS Career API Seed List — Ultimate Coverage (India & Remote Tech)
+# Poll interval: ~10 minutes (lowest latency, direct official ATS URLs)
+
+greenhouse:
+  - groww
+  - databricks
+  - cloudflare
+  - stripe
+  - rubrik
+  - gitlab
+  - datadog
+  - figma
+  - coinbase
+  - discord
+  - mongodb
+  - elastic
+  - cockroachlabs
+  - airtable
+  - notion
+  - duolingo
+  - scaleai
+  - anthropic
+  - brex
+  - reddit
+  - pinterest
+  - twilio
+  - okta
+  - zscaler
+  - confluent
+  - fastly
+  - airbnb
+  - lyft
+  - doordash
+  - instacart
+  - dropbox
+  - asana
+  - squarespace
+  - hubspot
+  - checkr
+  - chime
+  - affirm
+  - gusto
+  - robinhood
+  - netlify
+  - grafana
+  - temporal
+  - sourcegraph
+  - weightsandbiases
+  - launchdarkly
+  - sentry
+  - webflow
+  - amplitude
+  - mixpanel
+  - intercom
+  - grammarly
+  - coursera
+  - udemy
+  - roblox
+  - unity
+  - epicgames
+
+lever:
+  - freshworks
+  - paytm
+  - zeta
+  - palantir
+  - plaid
+  - rippling
+  - rokt
+  - benchling
+  - canva
+  - quizlet
+  - wealthfront
+  - color
+
+ashby:
+  - linear
+  - vercel
+  - supabase
+  - resend
+  - posthog
+  - ramp
+  - vanta
+  - retool
+  - modal
+  - elevenlabs
+  - perplexity
+  - raycast
+  - render
+  - ashby
+  - openai
+  - cursor
+  - neon
+  - turso
+  - upstash
+  - clerk
+  - workos
+  - stytch
+  - liveblocks
+  - mintlify
+  - runwayml
+  - mistral
+
+smartrecruiters:
+  - BoschGroup
+  - Visa
+  - WesternDigital
+  - ServiceNow
+  - SAP
+  - PublicisSapient
+  - NielsenIQ
+  - Amdocs
+  - Capgemini
+  - Wipro
+  - Siemens
+  - Continental
+
+workday:
+  # Format: "tenant|wd_instance|site_id|display_name"
+  - "nvidia|wd5|NVIDIAExternalCareerSite|NVIDIA"
+  - "cisco|wd5|Cisco_Careers|Cisco"
+  - "salesforce|wd12|External_Career_Site|Salesforce"
+  - "intel|wd1|External|Intel"
+  - "adobe|wd5|external_experienced|Adobe"
+  - "mastercard|wd1|CorporateCareers|Mastercard"
+  - "paypal|wd1|jobs|PayPal"
+  - "dell|wd1|External|Dell"
+  - "qualcomm|wd5|External|Qualcomm"
+  - "intuit|wd1|Intuit_Careers|Intuit"
+  - "walmart|wd5|WalmartExternal|Walmart"
