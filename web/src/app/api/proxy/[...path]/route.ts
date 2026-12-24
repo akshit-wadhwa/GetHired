@@ -1,12 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const BACKEND_URL = (
-  process.env.BACKEND_API_URL ||
-  process.env.NEXT_PUBLIC_API_URL ||
-  "http://127.0.0.1:8000"
-).replace(/\/$/, "");
+function getBackendUrl(): string {
+  const raw = (
+    process.env.BACKEND_API_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    "http://127.0.0.1:8000"
+  )
+    .trim()
+    .replace(/\/$/, "");
+  if (!raw.startsWith("http://") && !raw.startsWith("https://")) {
+    return `https://${raw}`;
+  }
+  return raw;
+}
 
-const API_TOKEN = process.env.API_ACCESS_TOKEN || "";
+const API_TOKEN = (process.env.API_ACCESS_TOKEN || "").trim();
 
 async function proxyRequest(
   req: NextRequest,
@@ -15,7 +23,8 @@ async function proxyRequest(
   const { path } = await context.params;
   const targetPath = path.join("/");
   const search = req.nextUrl.search || "";
-  const targetUrl = `${BACKEND_URL}/${targetPath}${search}`;
+  const backendUrl = getBackendUrl();
+  const targetUrl = `${backendUrl}/${targetPath}${search}`;
 
   const headers = new Headers();
   const contentType = req.headers.get("content-type");
@@ -26,21 +35,32 @@ async function proxyRequest(
   const body =
     method === "GET" || method === "HEAD" ? undefined : await req.arrayBuffer();
 
-  const upstream = await fetch(targetUrl, {
-    method,
-    headers,
-    body,
-    cache: "no-store",
-  });
+  try {
+    const upstream = await fetch(targetUrl, {
+      method,
+      headers,
+      body,
+      cache: "no-store",
+    });
 
-  const respHeaders = new Headers();
-  const respType = upstream.headers.get("content-type");
-  if (respType) respHeaders.set("content-type", respType);
+    const respHeaders = new Headers();
+    const respType = upstream.headers.get("content-type");
+    if (respType) respHeaders.set("content-type", respType);
 
-  return new NextResponse(upstream.body, {
-    status: upstream.status,
-    headers: respHeaders,
-  });
+    return new NextResponse(upstream.body, {
+      status: upstream.status,
+      headers: respHeaders,
+    });
+  } catch (err) {
+    return NextResponse.json(
+      {
+        error: "Proxy failed to reach backend",
+        detail: err instanceof Error ? err.message : String(err),
+        has_backend_url: Boolean(process.env.BACKEND_API_URL),
+      },
+      { status: 502 }
+    );
+  }
 }
 
 export const GET = proxyRequest;
