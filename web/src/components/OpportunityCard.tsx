@@ -11,7 +11,11 @@ interface Props {
   onSelect: () => void;
 }
 
-export function OpportunityCard({ opp, selected, onSelect }: Props) {
+export const OpportunityCard = React.memo(function OpportunityCard({
+  opp,
+  selected,
+  onSelect,
+}: Props) {
   const eligibilityBadge = {
     ELIGIBLE: {
       label: "FINAL YEAR",
@@ -118,4 +122,4 @@ export function OpportunityCard({ opp, selected, onSelect }: Props) {
       </div>
     </button>
   );
-}
+});

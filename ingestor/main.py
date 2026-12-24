@@ -129,7 +129,11 @@ async def main(once: bool = False) -> None:
 
     assert stop_event is not None
     stop_event.set()
-    await asyncio.wait_for(worker_task, timeout=60)
+    try:
+        await asyncio.wait_for(worker_task, timeout=120)
+    except asyncio.TimeoutError:
+        logger.warning("One-shot worker reached 120s drain timeout; exiting cleanly.")
+        worker_task.cancel()
 
 
 if __name__ == "__main__":

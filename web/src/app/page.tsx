@@ -115,8 +115,13 @@ export default function HomePage() {
 
   const activeTabRef = useRef(activeTab);
   activeTabRef.current = activeTab;
+  const fetchSeqRef = useRef(0);
+  const tabCacheRef = useRef<Partial<Record<CategoryType, { items: Opportunity[]; total: number }>>>({});
 
-  const groupedItems = useMemo(() => groupOpportunities(items), [items]);
+  const groupedItems = useMemo(() => {
+    const tabOnly = items.filter((i) => i.category === activeTab);
+    return groupOpportunities(tabOnly);
+  }, [items, activeTab]);
   const selectedOpp = useMemo(
     () => groupedItems.find((g) => g.id === selectedId) || groupedItems[0] || null,
     [groupedItems, selectedId]
@@ -129,10 +134,17 @@ export default function HomePage() {
   }, [searchInput]);
 
   const loadFeed = useCallback(async () => {
+    const seq = ++fetchSeqRef.current;
+    const reqTab = activeTab;
+    const cached = tabCacheRef.current[reqTab];
+    if (cached && !searchQuery && !skillFilter && !stipendFilter && !sourceFilter && !finalYearOnly) {
+      setItems(cached.items);
+      setTotal(cached.total);
+    }
     setIsRefreshing(true);
     try {
       const data = await fetchOpportunities({
-        category: activeTab,
+        category: reqTab,
         location_scope: locationScope,
         city: locationScope === "CITY" ? cityFilter : undefined,
         final_year_only: finalYearOnly,
@@ -146,11 +158,15 @@ export default function HomePage() {
         limit: PAGE_SIZE,
         offset: 0,
       });
+      if (seq !== fetchSeqRef.current) return;
       setItems(data.items);
       setTotal(data.total);
       setCounts(data.counts_by_category);
       setPendingItems([]);
       setApiOnline(true);
+      if (!searchQuery && !skillFilter && !stipendFilter && !sourceFilter && !finalYearOnly) {
+        tabCacheRef.current[reqTab] = { items: data.items, total: data.total };
+      }
       if (data.items.length > 0) {
         setSelectedId((prev) =>
           prev && data.items.some((i) => i.id === prev) ? prev : data.items[0].id
@@ -159,10 +175,12 @@ export default function HomePage() {
         setSelectedId(null);
       }
     } catch {
-      setApiOnline(false);
+      if (seq === fetchSeqRef.current) setApiOnline(false);
     } finally {
-      setInitialLoading(false);
-      setIsRefreshing(false);
+      if (seq === fetchSeqRef.current) {
+        setInitialLoading(false);
+        setIsRefreshing(false);
+      }
     }
   }, [
     activeTab,
@@ -365,7 +383,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-[#090d16] text-slate-100">
       {/* Top Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#090d16]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#090d16]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
@@ -729,7 +747,9 @@ export default function HomePage() {
                   selected={selectedOpp?.id === opp.id}
                   onSelect={() => {
                     setSelectedId(opp.id);
-                    setMobileDetailOpen(true);
+                    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+                      setMobileDetailOpen(true);
+                    }
                   }}
                 />
               ))}
