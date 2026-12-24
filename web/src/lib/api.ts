@@ -9,26 +9,20 @@ import type {
   ReferralStatus,
 } from "./types";
 
-export const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://localhost:8000";
+export const API_BASE = "/api/proxy";
 
 export const WS_BASE =
-  process.env.NEXT_PUBLIC_WS_URL?.replace(/\/$/, "") ||
-  API_BASE.replace(/^http/, "ws");
+  process.env.NEXT_PUBLIC_WS_URL?.replace(/\/$/, "") || "ws://localhost:8000";
 
 export const USER_COLLEGE_NAME =
   process.env.NEXT_PUBLIC_USER_COLLEGE_NAME || "NIT Trichy";
 
-export const API_TOKEN = process.env.NEXT_PUBLIC_API_TOKEN || "";
-
 export function authHeaders(extra: Record<string, string> = {}): Record<string, string> {
-  return API_TOKEN ? { ...extra, "X-API-Key": API_TOKEN } : extra;
+  return extra;
 }
 
 export function getWsFeedUrl(): string {
-  return API_TOKEN
-    ? `${WS_BASE}/ws/feed?token=${encodeURIComponent(API_TOKEN)}`
-    : `${WS_BASE}/ws/feed`;
+  return `${WS_BASE}/ws/feed`;
 }
 
 export async function fetchOpportunities(params: {

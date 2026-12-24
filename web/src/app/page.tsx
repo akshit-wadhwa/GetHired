@@ -223,14 +223,24 @@ export default function HomePage() {
     loadFollowupCount();
   }, [loadFollowupCount]);
 
-  // Real-time WebSocket feed (buffered to prevent layout shift)
+  // Real-time WebSocket feed (disabled on HTTPS serverless deployments where WS isn't supported)
   useEffect(() => {
+    const wsUrl = getWsFeedUrl();
+    if (
+      wsUrl.includes(".vercel.app") ||
+      (typeof window !== "undefined" &&
+        window.location.protocol === "https:" &&
+        wsUrl.startsWith("ws://"))
+    ) {
+      return;
+    }
+
     let ws: WebSocket | null = null;
     let reconnectTimer: ReturnType<typeof setTimeout>;
 
     const connect = () => {
       try {
-        ws = new WebSocket(getWsFeedUrl());
+        ws = new WebSocket(wsUrl);
         ws.onopen = () => setWsConnected(true);
         ws.onclose = () => {
           setWsConnected(false);
@@ -286,6 +296,15 @@ export default function HomePage() {
       ws?.close();
     };
   }, []);
+
+  // Quiet background polling fallback when WebSocket is unavailable (e.g. Vercel serverless)
+  useEffect(() => {
+    if (wsConnected) return;
+    const interval = setInterval(() => {
+      loadFeed();
+    }, 60000);
+    return () => clearInterval(interval);
+  }, [wsConnected, loadFeed]);
 
   const handleAction = useCallback(
     async (ids: string[], status: ActionStatus) => {
