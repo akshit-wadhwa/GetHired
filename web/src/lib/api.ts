@@ -63,6 +63,15 @@ export async function fetchOpportunities(params: {
   return res.json();
 }
 
+export async function fetchOpportunityDetail(id: string): Promise<Opportunity> {
+  const res = await fetch(`${API_BASE}/api/v1/opportunities/${id}`, {
+    cache: "no-store",
+    headers: authHeaders(),
+  });
+  if (!res.ok) throw new Error("Failed to fetch opportunity detail");
+  return res.json();
+}
+
 export async function setOpportunityAction(
   opportunityId: string,
   status: ActionStatus

@@ -51,7 +51,7 @@ def _compute_match(opp: Opportunity) -> tuple[int, bool]:
     return min(100, score), is_watch
 
 
-def _to_out(opp: Opportunity) -> OpportunityOut:
+def _to_out(opp: Opportunity, include_raw: bool = True) -> OpportunityOut:
     score, is_watch = _compute_match(opp)
     return OpportunityOut(
         id=opp.id,
@@ -75,7 +75,7 @@ def _to_out(opp: Opportunity) -> OpportunityOut:
         sources_seen=opp.sources_seen or [opp.primary_source],
         summary=opp.summary,
         eligibility_reason=opp.eligibility_reason,
-        raw_text=opp.raw_text,
+        raw_text=opp.raw_text if include_raw else None,
         detected_at=_ensure_utc(opp.detected_at),
         updated_at=_ensure_utc(opp.updated_at),
         user_status=opp.user_action.status if opp.user_action else None,
@@ -208,10 +208,10 @@ async def list_opportunities(
     if sort_by == "best_match":
         # Fetch slice and sort by match_score descending
         rows = (await db.execute(stmt.offset(offset).limit(limit))).scalars().all()
-        items_out = sorted([_to_out(r) for r in rows], key=lambda x: x.match_score, reverse=True)
+        items_out = sorted([_to_out(r, include_raw=False) for r in rows], key=lambda x: x.match_score, reverse=True)
     else:
         rows = (await db.execute(stmt.offset(offset).limit(limit))).scalars().all()
-        items_out = [_to_out(r) for r in rows]
+        items_out = [_to_out(r, include_raw=False) for r in rows]
 
     return OpportunityListResponse(
         items=items_out,
