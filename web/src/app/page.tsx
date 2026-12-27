@@ -382,46 +382,40 @@ export default function HomePage() {
   }, [groupedItems, selectedOpp, handleAction, referralOpp, trackerOpen, posterOpen]);
 
   return (
-    <div className="min-h-screen bg-[#090d16] text-slate-100">
+    <div className="min-h-screen bg-[#09090b] text-zinc-100">
       {/* Top Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#090d16]">
+      <header className="sticky top-0 z-30 border-b border-zinc-800/80 bg-[#09090b]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-              <Radio className="h-5 w-5" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-md border border-zinc-800 bg-zinc-900 text-zinc-100">
+              <Radio className="h-4 w-4" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-lg font-bold tracking-tight text-white">GetHired</h1>
-                <span
-                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                    wsConnected || apiOnline
-                      ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
-                      : "bg-slate-800 text-slate-400"
-                  }`}
-                >
+              <div className="flex items-center gap-2.5">
+                <h1 className="text-base font-semibold tracking-tight text-zinc-50">GetHired</h1>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-zinc-400">
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
-                      wsConnected || apiOnline ? "bg-emerald-400 animate-pulse" : "bg-slate-500"
+                      wsConnected || apiOnline ? "bg-emerald-500" : "bg-zinc-600"
                     }`}
                   />
-                  {wsConnected ? "LIVE" : apiOnline ? "SYNCED" : "OFFLINE"}
+                  {wsConnected ? "Live" : apiOnline ? "Synced" : "Offline"}
                 </span>
               </div>
-              <p className="text-xs text-slate-400">
-                All-India + Remote • MCA Final-Year Real-Time Feed
+              <p className="text-[11px] text-zinc-500">
+                India + Remote · MCA Final Year
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => loadFeed()}
-              title="Refresh feed now"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-300 transition hover:bg-slate-800 hover:text-white"
+              title="Refresh feed"
+              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:bg-zinc-800 hover:text-white"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin text-emerald-400" : ""}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin text-zinc-100" : ""}`} />
               Refresh
             </button>
 
@@ -435,34 +429,34 @@ export default function HomePage() {
                   setAlertsEnabled(false);
                 }
               }}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+              className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition ${
                 alertsEnabled
-                  ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-200"
-                  : "border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800"
+                  ? "border-zinc-700 bg-zinc-800 text-zinc-100"
+                  : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200"
               }`}
             >
-              {alertsEnabled ? <Bell className="h-4 w-4" /> : <BellOff className="h-4 w-4" />}
-              {alertsEnabled ? "Alerts On" : "Alerts Off"}
+              {alertsEnabled ? <Bell className="h-3.5 w-3.5" /> : <BellOff className="h-3.5 w-3.5" />}
+              {alertsEnabled ? "Alerts On" : "Alerts"}
             </button>
 
             <button
               type="button"
               onClick={() => setPosterOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/20"
+              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:bg-zinc-800 hover:text-white"
             >
-              <Camera className="h-4 w-4" />
-              Scan Poster
+              <Camera className="h-3.5 w-3.5" />
+              Scan Notice
             </button>
 
             <button
               type="button"
               onClick={() => setTrackerOpen(true)}
-              className="relative inline-flex items-center gap-1.5 rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-3.5 py-2 text-xs font-semibold text-indigo-200 transition hover:bg-indigo-500/25"
+              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:bg-zinc-800 hover:text-white"
             >
-              <Users className="h-4 w-4" />
-              Referral Tracker
+              <Users className="h-3.5 w-3.5" />
+              Referrals
               {pendingFollowups > 0 && (
-                <span className="ml-1 rounded-full bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold text-slate-950">
+                <span className="ml-0.5 rounded bg-zinc-100 px-1.5 py-0.2 text-[10px] font-semibold text-zinc-950">
                   {pendingFollowups}
                 </span>
               )}
@@ -471,7 +465,7 @@ export default function HomePage() {
         </div>
 
         {/* 4 Primary Navigation Tabs */}
-        <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 sm:px-6">
+        <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 sm:px-6">
           {TABS.map((tab) => {
             const active = activeTab === tab.id;
             return (
@@ -479,15 +473,15 @@ export default function HomePage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex shrink-0 items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
+                className={`flex shrink-0 items-center gap-2 border-b-2 px-3.5 py-2.5 text-xs font-medium transition ${
                   active
-                    ? "border-emerald-400 text-emerald-300"
-                    : "border-transparent text-slate-400 hover:text-slate-200"
+                    ? "border-zinc-100 text-zinc-100"
+                    : "border-transparent text-zinc-500 hover:text-zinc-300"
                 }`}
               >
                 {tab.icon}
                 <span>{tab.label}</span>
-                <span className="rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-300">
+                <span className="text-[11px] text-zinc-500">
                   {counts[tab.id] ?? 0}
                 </span>
               </button>
@@ -498,8 +492,8 @@ export default function HomePage() {
 
       <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
         {/* Quick Tech-Stack Filter Pills + Saved Search Presets */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             {SKILL_PILLS.map((pill) => {
               const active = skillFilter === pill.value;
               return (
@@ -507,10 +501,10 @@ export default function HomePage() {
                   key={pill.label}
                   type="button"
                   onClick={() => setSkillFilter(pill.value)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition border ${
+                  className={`rounded-md px-3 py-1 text-xs font-medium transition border ${
                     active
-                      ? "border-emerald-500 bg-emerald-500/20 text-emerald-200"
-                      : "border-slate-800 bg-slate-900/70 text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                      ? "border-zinc-600 bg-zinc-800 text-zinc-100"
+                      : "border-zinc-800/80 bg-zinc-950 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
                   }`}
                 >
                   {pill.label}
@@ -520,7 +514,6 @@ export default function HomePage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] text-slate-500">Presets:</span>
             <button
               type="button"
               onClick={() => {
@@ -529,7 +522,7 @@ export default function HomePage() {
                 setStipendFilter("ANY_PAID");
                 setSortBy("highest_stipend");
               }}
-              className="rounded-lg border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-[11px] font-medium text-sky-300 hover:bg-sky-500/20"
+              className="rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-300 hover:bg-zinc-800"
             >
               Remote Paid Interns
             </button>
@@ -539,7 +532,7 @@ export default function HomePage() {
                 setFinalYearOnly(true);
                 setSortBy("best_match");
               }}
-              className="rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 text-[11px] font-medium text-indigo-300 hover:bg-indigo-500/20"
+              className="rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-300 hover:bg-zinc-800"
             >
               Best Final-Year Match
             </button>
@@ -547,22 +540,22 @@ export default function HomePage() {
         </div>
 
         {/* Global Filters Bar */}
-        <div className="mb-5 flex flex-wrap items-center gap-2.5 rounded-2xl border border-slate-800 bg-slate-900/60 p-3">
+        <div className="mb-5 flex flex-wrap items-center gap-2 rounded-lg border border-zinc-800/80 bg-zinc-950 p-2.5">
           <div className="relative flex-1 min-w-[180px]">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+            <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-zinc-500" />
             <input
               type="text"
               placeholder="Search role, company, or city..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-md border border-zinc-800 bg-zinc-900 py-1.5 pl-8 pr-3 text-xs text-zinc-100 placeholder-zinc-500 focus:border-zinc-600 focus:outline-none"
             />
           </div>
 
           <select
             value={locationScope}
             onChange={(e) => setLocationScope(e.target.value)}
-            className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200 focus:border-emerald-500 focus:outline-none"
+            className="rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-200 focus:border-zinc-600 focus:outline-none"
           >
             <option value="ALL_INDIA">All-India + Remote</option>
             <option value="REMOTE_ONLY">Remote Only</option>
@@ -572,17 +565,17 @@ export default function HomePage() {
           {locationScope === "CITY" && (
             <input
               type="text"
-              placeholder="City (e.g. Bengaluru)"
+              placeholder="City"
               value={cityFilter}
               onChange={(e) => setCityFilter(e.target.value)}
-              className="w-36 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+              className="w-32 rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:border-zinc-600 focus:outline-none"
             />
           )}
 
           <select
             value={stipendFilter}
             onChange={(e) => setStipendFilter(e.target.value)}
-            className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200 focus:border-emerald-500 focus:outline-none"
+            className="rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-200 focus:border-zinc-600 focus:outline-none"
           >
             <option value="">All Stipends</option>
             <option value="ANY_PAID">Any Paid Stipend</option>
@@ -596,7 +589,7 @@ export default function HomePage() {
           <select
             value={sourceFilter}
             onChange={(e) => setSourceFilter(e.target.value)}
-            className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200 focus:border-emerald-500 focus:outline-none"
+            className="rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-200 focus:border-zinc-600 focus:outline-none"
           >
             <option value="">All Sources</option>
             <option value="Greenhouse">Greenhouse</option>
@@ -606,7 +599,6 @@ export default function HomePage() {
             <option value="Linkedin">LinkedIn</option>
             <option value="Naukri">Naukri</option>
             <option value="Indeed">Indeed</option>
-            <option value="Google">Google Jobs</option>
             <option value="Unstop">Unstop</option>
             <option value="Himalayas">Himalayas</option>
             <option value="RemoteOK">RemoteOK</option>
@@ -616,20 +608,17 @@ export default function HomePage() {
             <option value="The Muse">The Muse</option>
             <option value="HackerNews">HackerNews</option>
             <option value="DevITjobs">DevITjobs</option>
-            <option value="OffCampusJobs4u">OffCampusJobs4u</option>
-            <option value="FreshersNow">FreshersNow</option>
             <option value="Startup Radar">Startup Radar</option>
             <option value="Wellfound Startup">Wellfound Startup</option>
             <option value="Mass Hiring">Mass Hiring</option>
             <option value="Google Search">Google Search</option>
-            <option value="Bing Search">Bing Search</option>
             <option value="Poster OCR">Poster OCR</option>
           </select>
 
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200 focus:border-emerald-500 focus:outline-none"
+            className="rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-200 focus:border-zinc-600 focus:outline-none"
           >
             <option value="newest">Sort: Newest</option>
             <option value="best_match">Sort: Best Match</option>
@@ -639,32 +628,32 @@ export default function HomePage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200 focus:border-emerald-500 focus:outline-none"
+            className="rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-200 focus:border-zinc-600 focus:outline-none"
           >
-            <option value="ACTIVE">Active (Last 7d)</option>
+            <option value="ACTIVE">Active (7d)</option>
             <option value="SAVED">Saved</option>
             <option value="APPLIED">Applied</option>
             <option value="DISMISSED">Dismissed</option>
           </select>
 
-          <label className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs font-medium text-emerald-300">
+          <label className="flex cursor-pointer items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-300">
             <input
               type="checkbox"
               checked={finalYearOnly}
               onChange={(e) => setFinalYearOnly(e.target.checked)}
-              className="accent-emerald-500"
+              className="accent-zinc-100"
             />
             Final Year
           </label>
 
-          <label className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs font-medium text-slate-300">
+          <label className="flex cursor-pointer items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-400">
             <input
               type="checkbox"
               checked={includeArchived}
               onChange={(e) => setIncludeArchived(e.target.checked)}
-              className="accent-slate-400"
+              className="accent-zinc-100"
             />
-            Include &gt;7d
+            &gt;7d
           </label>
 
           {(searchInput ||
@@ -689,7 +678,7 @@ export default function HomePage() {
                 setIncludeArchived(false);
                 setStatusFilter("ACTIVE");
               }}
-              className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-700 hover:text-white"
+              className="rounded-md border border-zinc-700 bg-zinc-800 px-2.5 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-700"
             >
               Reset
             </button>

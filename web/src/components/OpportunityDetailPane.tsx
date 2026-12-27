@@ -8,28 +8,12 @@ import {
   CheckCircle2,
   Copy,
   ExternalLink,
-  MapPin,
-  ShieldCheck,
-  Sparkles,
   UserPlus,
   X,
   XCircle,
 } from "lucide-react";
 import type { ActionStatus, GroupedOpportunity, Opportunity } from "@/lib/types";
 import { USER_COLLEGE_NAME, timeAgo } from "@/lib/api";
-
-const CORE_STACK = new Set([
-  "java",
-  "spring boot",
-  "python",
-  "sql",
-  "postgresql",
-  "html",
-  "css",
-  "bootstrap",
-  "rest api",
-  "full stack",
-]);
 
 interface Props {
   opp: GroupedOpportunity | null;
@@ -54,17 +38,13 @@ export function OpportunityDetailPane({
 
   if (!opp) {
     return (
-      <div className="flex h-full min-h-[420px] items-center justify-center rounded-2xl border border-slate-800 bg-slate-900/40 p-8 text-center">
+      <div className="flex h-full min-h-[420px] items-center justify-center rounded-lg border border-zinc-800/80 bg-zinc-950 p-8 text-center">
         <div>
-          <p className="text-sm font-medium text-slate-300">
-            Select a listing on the left to inspect full JD & actions
+          <p className="text-sm text-zinc-400">
+            Select a listing to view details
           </p>
-          <p className="mt-1 text-xs text-slate-500">
-            Tip: Use <kbd className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-300">J</kbd> /{" "}
-            <kbd className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-300">K</kbd> to navigate,{" "}
-            <kbd className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-300">S</kbd> to save,{" "}
-            <kbd className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-300">X</kbd> to dismiss,{" "}
-            <kbd className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-300">Enter</kbd> to apply.
+          <p className="mt-1.5 text-xs text-zinc-600">
+            Shortcuts: J / K to move · S to save · X to dismiss · Enter to apply
           </p>
         </div>
       </div>
@@ -78,101 +58,91 @@ export function OpportunityDetailPane({
       ? opp.source_url
       : null;
 
-  const eligibilityBadge = {
-    ELIGIBLE: {
-      label: "FINAL YEAR ELIGIBLE",
-      cls: "bg-emerald-500/15 text-emerald-300 border-emerald-500/40",
-    },
-    UNCLEAR: {
-      label: "CHECK JD / UNCLEAR",
-      cls: "bg-amber-500/15 text-amber-300 border-amber-500/40",
-    },
-    NOT_ELIGIBLE: {
-      label: "GRADUATED ONLY",
-      cls: "bg-rose-500/15 text-rose-300 border-rose-500/40",
-    },
+  const statusLabel = {
+    ELIGIBLE: "Final Year Eligible",
+    UNCLEAR: "Check JD / Unclear",
+    NOT_ELIGIBLE: "Graduated Only",
+  }[opp.final_year_status];
+
+  const statusDot = {
+    ELIGIBLE: "bg-emerald-500",
+    UNCLEAR: "bg-amber-400",
+    NOT_ELIGIBLE: "bg-rose-500",
   }[opp.final_year_status];
 
   const comp = opp.stipend_or_salary || "Not mentioned";
-  const isMissingComp = comp.toLowerCase() === "not mentioned";
 
   return (
-    <div className="flex flex-col rounded-2xl border border-slate-800 bg-slate-900/80 p-6 shadow-xl">
+    <div className="flex flex-col rounded-lg border border-zinc-800 bg-zinc-950 p-6">
       {/* Header */}
-      <div className="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
+      <div className="flex items-start justify-between gap-4 border-b border-zinc-800/80 pb-5">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${eligibilityBadge.cls}`}
-            >
-              {eligibilityBadge.label}
-            </span>
-            <span
-              className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
-                isMissingComp
-                  ? "border-slate-700 bg-slate-800 text-slate-400"
-                  : "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
-              }`}
-            >
-              {isMissingComp ? "Stipend: Not mentioned" : comp}
-            </span>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+            <span className="font-medium text-zinc-200">{opp.company_name}</span>
+            <span className="text-zinc-700">·</span>
+            <span>{opp.primary_source}</span>
+            <span className="text-zinc-700">·</span>
+            <span>{timeAgo(opp.detected_at)}</span>
             {opp.is_official_ats && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[11px] font-medium text-sky-300">
-                <ShieldCheck className="h-3 w-3" /> Official ATS
-              </span>
+              <>
+                <span className="text-zinc-700">·</span>
+                <span className="text-zinc-300">Official ATS</span>
+              </>
             )}
           </div>
 
-          <h2 className="mt-3 text-xl font-bold text-white">{opp.title}</h2>
-          <p className="mt-1 text-sm text-slate-300">
-            <span className="font-semibold text-white">{opp.company_name}</span> •{" "}
-            {opp.experience_required} • Detected {timeAgo(opp.detected_at)} via{" "}
-            <span className="text-slate-200">{opp.primary_source}</span>
-          </p>
+          <h2 className="mt-2 text-xl font-semibold tracking-tight text-zinc-50">
+            {opp.title}
+          </h2>
 
-          {opp.groupedCities.length > 0 && (
-            <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              {opp.groupedCities.map((c) => (
-                <span
-                  key={c}
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-800 bg-slate-950 px-2 py-0.5 text-xs text-slate-300"
-                >
-                  <MapPin className="h-3 w-3 text-sky-400" />
-                  {c}
-                </span>
-              ))}
-            </div>
-          )}
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-zinc-400">
+            <span className="inline-flex items-center gap-1.5 text-zinc-300">
+              <span className={`h-2 w-2 rounded-full ${statusDot}`} />
+              {statusLabel}
+            </span>
+            <span>
+              Location:{" "}
+              <span className="text-zinc-200">
+                {opp.groupedCities.length > 0 ? opp.groupedCities.join(", ") : opp.location_type}
+              </span>
+            </span>
+            <span>
+              Experience: <span className="text-zinc-200">{opp.experience_required}</span>
+            </span>
+            <span>
+              Compensation: <span className="text-zinc-200">{comp}</span>
+            </span>
+          </div>
         </div>
 
         {onCloseMobile && (
           <button
             type="button"
             onClick={onCloseMobile}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
+            className="rounded-md p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 lg:hidden"
           >
             <X className="h-5 w-5" />
           </button>
         )}
       </div>
 
-      {/* Primary Action Bar */}
-      <div className="my-4 flex flex-wrap items-center gap-2.5">
+      {/* Actions */}
+      <div className="my-4 flex flex-wrap items-center gap-2">
         {applyUrl && (
           <a
             href={applyUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-slate-950 transition hover:bg-emerald-400"
+            className="inline-flex items-center gap-1.5 rounded-md bg-zinc-100 px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-white"
           >
-            Direct Apply <ExternalLink className="h-3.5 w-3.5" />
+            Apply Now <ExternalLink className="h-3.5 w-3.5" />
           </a>
         )}
 
         <button
           type="button"
           onClick={() => onOpenReferral(opp)}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-500/40 bg-indigo-500/15 px-3.5 py-2.5 text-xs font-semibold text-indigo-200 transition hover:bg-indigo-500/25"
+          className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-200 transition hover:bg-zinc-800"
         >
           <UserPlus className="h-3.5 w-3.5" /> Get Referral
         </button>
@@ -180,23 +150,23 @@ export function OpportunityDetailPane({
         <button
           type="button"
           onClick={() => onAction(opp.groupedIds, "SAVED")}
-          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
+          className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-medium transition ${
             opp.user_status === "SAVED"
-              ? "border-amber-500/50 bg-amber-500/20 text-amber-300"
-              : "border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700"
+              ? "border-amber-500/40 bg-amber-500/10 text-amber-300"
+              : "border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800"
           }`}
         >
           <Bookmark className="h-3.5 w-3.5" />
-          {opp.user_status === "SAVED" ? "Saved" : "Save (S)"}
+          {opp.user_status === "SAVED" ? "Saved" : "Save"}
         </button>
 
         <button
           type="button"
           onClick={() => onAction(opp.groupedIds, "APPLIED")}
-          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
+          className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-medium transition ${
             opp.user_status === "APPLIED"
-              ? "border-emerald-500/50 bg-emerald-500/20 text-emerald-300"
-              : "border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700"
+              ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+              : "border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800"
           }`}
         >
           <CheckCircle2 className="h-3.5 w-3.5" />
@@ -206,15 +176,15 @@ export function OpportunityDetailPane({
         <button
           type="button"
           onClick={() => onAction(opp.groupedIds, "DISMISSED")}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3 py-2.5 text-xs font-semibold text-slate-300 transition hover:border-rose-500/40 hover:bg-rose-500/15 hover:text-rose-300"
+          className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-400 transition hover:border-zinc-700 hover:text-zinc-200"
         >
-          <XCircle className="h-3.5 w-3.5" /> Dismiss (X)
+          <XCircle className="h-3.5 w-3.5" /> Dismiss
         </button>
       </div>
 
-      {/* 1-Click Autofill Profile Bar */}
-      <div className="mb-4 flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2">
-        <span className="mr-1 text-[11px] font-semibold text-slate-400">Quick Copy:</span>
+      {/* Quick Copy Bar */}
+      <div className="mb-4 flex flex-wrap items-center gap-2 border-y border-zinc-800/80 py-2.5 text-xs">
+        <span className="text-zinc-500">Quick copy:</span>
         {[
           { label: "Degree", val: `MCA Final Year (${USER_COLLEGE_NAME}, 2027)` },
           { label: "Skills", val: "Java, Spring Boot, Python, SQL, PostgreSQL, REST API, Full Stack" },
@@ -224,71 +194,58 @@ export function OpportunityDetailPane({
             key={item.label}
             type="button"
             onClick={() => copyQuick(item.label, item.val)}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-slate-300 hover:border-emerald-500/40 hover:text-emerald-200"
+            className="inline-flex items-center gap-1 rounded border border-zinc-800 bg-zinc-900 px-2 py-1 text-[11px] text-zinc-300 hover:border-zinc-700 hover:text-white"
           >
             {copiedField === item.label ? (
               <Check className="h-3 w-3 text-emerald-400" />
             ) : (
-              <Copy className="h-3 w-3 text-slate-400" />
+              <Copy className="h-3 w-3 text-zinc-500" />
             )}
-            {copiedField === item.label ? "Copied!" : item.label}
+            {copiedField === item.label ? "Copied" : item.label}
           </button>
         ))}
       </div>
 
       {/* Walk-In Details */}
       {opp.category === "WALK_IN" && (opp.walkin_datetime || opp.walkin_venue) && (
-        <div className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-100">
+        <div className="mb-4 rounded-md border border-zinc-800 bg-zinc-900/60 p-3 text-xs text-zinc-300">
           {opp.walkin_datetime && (
-            <div className="flex items-center gap-1.5 font-semibold">
-              <Calendar className="h-4 w-4 text-amber-300" />
+            <div className="flex items-center gap-1.5 font-medium text-zinc-100">
+              <Calendar className="h-3.5 w-3.5 text-zinc-400" />
               <span>{opp.walkin_datetime}</span>
             </div>
           )}
-          {opp.walkin_venue && <div className="mt-1 text-amber-200/90">{opp.walkin_venue}</div>}
+          {opp.walkin_venue && <div className="mt-1 text-zinc-400">{opp.walkin_venue}</div>}
         </div>
       )}
 
-      {/* Eligibility Proof */}
-      <div className="mb-4 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 text-xs text-slate-300">
-        <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-300">
-          <Sparkles className="h-3.5 w-3.5" /> Eligibility Reason:
-        </span>{" "}
-        {opp.eligibility_reason}
+      {/* Eligibility & Skills */}
+      <div className="mb-4 space-y-3 text-xs">
+        <p className="text-zinc-400">
+          <span className="font-medium text-zinc-300">Eligibility note:</span>{" "}
+          {opp.eligibility_reason}
+        </p>
+
+        {opp.matched_skills.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {opp.matched_skills.map((skill) => (
+              <span
+                key={skill}
+                className="rounded border border-zinc-800 bg-zinc-900 px-2 py-0.5 text-[11px] text-zinc-300"
+              >
+                {skill}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Matched Skills */}
-      {opp.matched_skills.length > 0 && (
-        <div className="mb-4">
-          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Matched Tech Stack
-          </h4>
-          <div className="flex flex-wrap gap-1.5">
-            {opp.matched_skills.map((skill) => {
-              const isCore = CORE_STACK.has(skill.toLowerCase());
-              return (
-                <span
-                  key={skill}
-                  className={`rounded-md px-2.5 py-1 text-xs font-medium border ${
-                    isCore
-                      ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-                      : "border-slate-700 bg-slate-800/70 text-slate-300"
-                  }`}
-                >
-                  {skill}
-                </span>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Full JD / Summary */}
+      {/* Job Description */}
       <div>
-        <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+        <h4 className="mb-2 text-xs font-medium uppercase tracking-wider text-zinc-500">
           Job Description
         </h4>
-        <div className="max-h-[360px] overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/70 p-4 text-sm leading-relaxed text-slate-300 whitespace-pre-wrap">
+        <div className="max-h-[380px] overflow-y-auto rounded-md border border-zinc-800/80 bg-zinc-900/30 p-4 text-sm leading-relaxed text-zinc-300 whitespace-pre-wrap">
           {opp.raw_text || opp.summary}
         </div>
       </div>

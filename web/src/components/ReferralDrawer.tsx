@@ -6,7 +6,6 @@ import {
   Copy,
   ExternalLink,
   Search,
-  Sparkles,
   UserPlus,
   X,
 } from "lucide-react";
@@ -101,13 +100,13 @@ export function ReferralDrawer({ opp, onClose, onSaved }: Props) {
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm">
       <div className="flex h-full w-full max-w-xl flex-col border-l border-slate-800 bg-slate-950 p-6 overflow-y-auto">
-        <div className="flex items-start justify-between border-b border-slate-800 pb-4">
+        <div className="flex items-start justify-between border-b border-zinc-800 pb-4">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
-              Smart Referral Outreach
+            <span className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+              Referral Outreach
             </span>
-            <h2 className="mt-1 text-lg font-bold text-white">{opp.title}</h2>
-            <p className="text-sm text-slate-400">{opp.company_name}</p>
+            <h2 className="mt-1 text-lg font-semibold text-white">{opp.title}</h2>
+            <p className="text-sm text-zinc-400">{opp.company_name}</p>
           </div>
           <button
             onClick={onClose}
@@ -146,11 +145,10 @@ export function ReferralDrawer({ opp, onClose, onSaved }: Props) {
           </div>
         </section>
 
-        {/* 2. AI Referral Message Generator */}
-        <section className="mt-6 border-t border-slate-800 pt-5">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-200">
-            <Sparkles className="h-4 w-4 text-emerald-400" />
-            2. AI Referral Message Generator
+        {/* 2. Outreach Message Drafts */}
+        <section className="mt-6 border-t border-zinc-800 pt-5">
+          <h3 className="text-sm font-semibold text-zinc-200">
+            2. Outreach Message Drafts
           </h3>
 
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -184,10 +182,9 @@ export function ReferralDrawer({ opp, onClose, onSaved }: Props) {
             type="button"
             onClick={handleGenerateDraft}
             disabled={loadingDraft}
-            className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-400 disabled:opacity-50"
+            className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-md bg-zinc-100 px-4 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-white disabled:opacity-50"
           >
-            <Sparkles className="h-4 w-4" />
-            {loadingDraft ? "Generating Personalized Pitch..." : "Generate Referral Messages"}
+            {loadingDraft ? "Generating Drafts..." : "Generate Drafts"}
           </button>
 
           {draft && (
