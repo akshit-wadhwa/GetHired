@@ -56,6 +56,23 @@ def _fetch_startup_feeds_sync() -> List[RawOpportunity]:
                 src = (entry.get("source") or {}).get("title", "Startup Radar")
                 if not title or not link:
                     continue
+                low_link = link.lower()
+                if not any(
+                    d in low_link
+                    for d in (
+                        "workatastartup.com/jobs",
+                        "wellfound.com/jobs",
+                        "cuvette.tech",
+                        "internshala.com/internship/detail",
+                        "internshala.com/job/detail",
+                        "cutshort.io/job",
+                        "instahyre.com/job",
+                        "boards.greenhouse.io/",
+                        "jobs.lever.co/",
+                        "jobs.ashbyhq.com/",
+                    )
+                ):
+                    continue
                 items.append(
                     RawOpportunity(
                         title=title[:250],
@@ -81,6 +98,23 @@ def _fetch_startup_feeds_sync() -> List[RawOpportunity]:
                 link = (entry.get("link") or "").strip()
                 summary = (entry.get("summary") or "").strip()
                 if not title or not link:
+                    continue
+                low_link = link.lower()
+                if not any(
+                    d in low_link
+                    for d in (
+                        "workatastartup.com/jobs",
+                        "wellfound.com/jobs",
+                        "cuvette.tech",
+                        "internshala.com/internship/detail",
+                        "internshala.com/job/detail",
+                        "cutshort.io/job",
+                        "instahyre.com/job",
+                        "boards.greenhouse.io/",
+                        "jobs.lever.co/",
+                        "jobs.ashbyhq.com/",
+                    )
+                ):
                     continue
                 items.append(
                     RawOpportunity(

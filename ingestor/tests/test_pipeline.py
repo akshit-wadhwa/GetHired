@@ -70,6 +70,22 @@ def test_stage1_drops_senior_and_3plus_years():
     ok_unpaid, _ = passes_stage1_filter(unpaid)
     assert ok_unpaid is False
 
+    for junk_title, junk_desc in [
+        ("Connexion • Espace Privilège MCA", "mot de passe tiers payant"),
+        ("SARIS - Login - edocket.mca.ac.mw", "Malawi college portal"),
+        ("4,087 UP Conductor Posts Open — 26 Dec 2026", "Govt conductor recruitment"),
+        ("Get the PPO Advantage - Internshala", "Marketing landing page"),
+        ("Java Software | Oracle", "Download Java"),
+    ]:
+        junk = RawOpportunity(
+            title=junk_title,
+            company_name="Web Search",
+            description=junk_desc,
+            primary_source="Bing Search",
+        )
+        ok_junk, _ = passes_stage1_filter(junk)
+        assert ok_junk is False
+
 
 def test_stage1_keeps_mca_fresher_intern_walkin():
     intern = RawOpportunity(

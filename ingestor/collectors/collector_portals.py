@@ -129,8 +129,6 @@ def _fetch_wwr_rss_sync() -> List[RawOpportunity]:
         ("WeWorkRemotely", "https://weworkremotely.com/categories/remote-full-stack-programming-jobs.rss"),
         ("WeWorkRemotely", "https://weworkremotely.com/categories/remote-back-end-programming-jobs.rss"),
         ("Python.org", "https://www.python.org/jobs/feed/rss/"),
-        ("OffCampusJobs4u", "https://offcampusjobs4u.com/feed/"),
-        ("FreshersNow", "https://www.freshersnow.com/feed/"),
     ]
     out: List[RawOpportunity] = []
     cutoff = datetime.now(timezone.utc) - timedelta(days=5)

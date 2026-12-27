@@ -54,7 +54,7 @@ def _fetch_google_rss_sync() -> List[RawOpportunity]:
                 link = (entry.get("link") or "").strip()
                 summary = (entry.get("summary") or "").strip()
                 source_title = (entry.get("source") or {}).get("title", "Google Search")
-                if not title or not link:
+                if not title or not link or not _is_valid_job_url(link):
                     continue
                 items.append(
                     RawOpportunity(
@@ -157,6 +157,32 @@ BING_RSS_QUERIES = [
 ]
 
 
+ALLOWED_JOB_URL_FRAGMENTS = (
+    "boards.greenhouse.io/",
+    "jobs.lever.co/",
+    "jobs.ashbyhq.com/",
+    "myworkdayjobs.com/",
+    "jobs.smartrecruiters.com/",
+    "apply.workable.com/",
+    "wellfound.com/jobs/",
+    "internshala.com/internship/detail/",
+    "internshala.com/job/detail/",
+    "unstop.com/jobs/",
+    "unstop.com/internships/",
+    "naukri.com/job-listings",
+    "linkedin.com/jobs/view/",
+    "indeed.com/viewjob",
+    "glassdoor.co.in/job-listing/",
+    "cutshort.io/job/",
+    "cuvette.tech/",
+)
+
+
+def _is_valid_job_url(url: str) -> bool:
+    low = (url or "").lower()
+    return any(frag in low for frag in ALLOWED_JOB_URL_FRAGMENTS)
+
+
 def _fetch_bing_rss_sync() -> List[RawOpportunity]:
     items: List[RawOpportunity] = []
     for q in BING_RSS_QUERIES:
@@ -167,7 +193,7 @@ def _fetch_bing_rss_sync() -> List[RawOpportunity]:
                 title = (entry.get("title") or "").strip()
                 link = (entry.get("link") or "").strip()
                 summary = (entry.get("summary") or "").strip()
-                if not title or not link:
+                if not title or not link or not _is_valid_job_url(link):
                     continue
                 items.append(
                     RawOpportunity(

@@ -111,6 +111,27 @@ async def create_ingestion_log(payload: IngestionLogIn, db: AsyncSession = Depen
     return {"ok": True, "id": log.id}
 
 
+@router.post("/purge-noise", dependencies=[Depends(verify_ingest_key)])
+async def purge_noise(db: AsyncSession = Depends(get_db)):
+    from sqlalchemy import delete, or_
+    from app.models import Opportunity
+
+    noise_terms = [
+        "%connexion%", "%saris%", "%edocket%", "%mca.net%", "%mca chicago%",
+        "%maranatha%", "%india news%", "%ppo advantage%", "%welcome to tcs%",
+        "%conductor%", "%international trade%", "%abap%", "%java software | oracle%",
+        "%java | oracle%", "%ui/ux%",
+    ]
+    title_filters = [Opportunity.title.ilike(t) for t in noise_terms]
+    src_filters = [
+        Opportunity.primary_source.in_(["Bing Search", "OffCampusJobs4u", "FreshersNow"]),
+    ]
+    stmt = delete(Opportunity).where(or_(*title_filters, *src_filters))
+    res = await db.execute(stmt)
+    await db.commit()
+    return {"deleted": res.rowcount}
+
+
 @router.post("/poster", response_model=OpportunityOut, dependencies=[Depends(verify_api_token)])
 async def ingest_poster(
     request: Request,
